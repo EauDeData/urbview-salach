@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salach Station — Spatial Safety Analysis · UrbView</title>
+<link rel="icon" href="brand/logo_compact.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div class="watermark" aria-hidden="true"></div>
+
+<header class="topbar">
+  <button class="home-btn" data-go="home" title="Start">
+    <img src="brand/logo_compact.png" alt="UrbView">
+    <span style="display:grid;text-align:left">
+      <b>Salach Station</b>
+      <span>Spatial safety analysis · Phase 1</span>
+    </span>
+  </button>
+
+  <nav class="tabs">
+    <button data-go="home">Start</button>
+    <button data-go="grid">The twelve readings</button>
+    <button data-go="player">Watch</button>
+    <button id="btn-compare">Compare maps</button>
+  </nav>
+
+  <div class="meter" title="Analyses watched">
+    <svg width="26" height="26" viewBox="0 0 26 26">
+      <circle class="ring-bg" cx="13" cy="13" r="10.5" fill="none" stroke-width="3"/>
+      <circle id="ring" class="ring-fg" cx="13" cy="13" r="10.5" fill="none"
+              stroke-width="3" stroke-linecap="round"
+              stroke-dasharray="65.97" stroke-dashoffset="65.97"
+              transform="rotate(-90 13 13)"/>
+    </svg>
+    <span id="meter-txt">0 / 12</span>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= HOME ================= -->
+<section class="view on" id="view-home">
+  <div class="home">
+    <div>
+      <div class="kicker" id="h-kicker"></div>
+      <h1 id="h-title"></h1>
+      <div class="sub" id="h-sub"></div>
+      <hr>
+      <dl class="facts">
+        <div><dt>Client</dt><dd id="h-client"></dd></div>
+        <div><dt>Study area</dt><dd id="h-area"></dd></div>
+        <div><dt>Phase</dt><dd id="h-phase"></dd></div>
+      </dl>
+      <div class="cta">
+        <button class="btn primary" id="btn-play-all">
+          <svg width="14" height="16" viewBox="0 0 14 16" fill="currentColor"><path d="M0 0l14 8-14 8z"/></svg>
+          Play the film <span style="opacity:.6;font-weight:400">· 7 min</span>
+        </button>
+        <button class="btn" data-go="grid">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="1" y="2" width="14" height="3.2" rx="1"/><rect x="1" y="6.4" width="14" height="3.2" rx="1"/><rect x="1" y="10.8" width="14" height="3.2" rx="1"/>
+          </svg>
+          Explore the twelve readings
+        </button>
+      </div>
+      <p class="cite" style="margin-top:26px">
+        20 chapters · 12 analyses · every map from the Phase 1 report
+      </p>
+    </div>
+
+    <div class="home-map">
+      <div class="frame"><img id="h-map" alt="Study area, Salach station"></div>
+      <div class="hint">Click to open · scroll to zoom</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GRID ================= -->
+<section class="view" id="view-grid">
+  <div class="gridwrap">
+    <div class="gridhead">
+      <div>
+        <h2>Twelve readings of one place</h2>
+        <p>Each answers one narrow question. None is the answer on its own —
+           but twelve independent readings can agree, and agreement is what
+           makes a finding safe to act on.</p>
+      </div>
+      <div class="prios" id="prios">
+        <span class="lbl">What first?</span>
+      </div>
+    </div>
+    <div class="blocks" id="blocks"></div>
+    <div class="gridfoot">
+      <span id="grid-hint">Click a row to watch it · click the map to open it full size</span>
+      <button class="btn" id="btn-reset" style="padding:7px 13px;font-size:13px">Reset progress</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PLAYER ================= -->
+<section class="view" id="view-player">
+  <div class="player">
+    <div class="pbar">
+      <button class="backlink" data-go="grid">
+        <svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 1L1 6l5 5M1 6h13"/></svg>
+        All readings
+      </button>
+      <div style="display:grid;gap:3px">
+        <div class="kicker" id="p-kicker"></div>
+        <h2 id="p-title"></h2>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" id="p-openmap" style="padding:8px 14px;font-size:13px">Open the map</button>
+    </div>
+
+    <div class="stage paused" id="stage">
+      <video id="vid" preload="metadata" playsinline></video>
+      <div class="veil"><div class="bigplay">
+        <svg width="22" height="26" viewBox="0 0 22 26" fill="#fff"><path d="M0 0l22 13L0 26z"/></svg>
+      </div></div>
+      <div class="upnext" id="upnext">
+        <div class="t">Up next</div>
+        <div class="n" id="un-title"></div>
+        <div class="acts">
+          <button class="go" id="un-go">Play now</button>
+          <button id="un-stay">Stay here</button>
+        </div>
+        <div class="bar"><i id="un-bar"></i></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl" id="c-prev" title="Previous (←)">
+        <svg width="17" height="17" viewBox="0 0 17 17" fill="currentColor"><path d="M4 3h2v11H4zM15 3v11L7 8.5z"/></svg>
+      </button>
+      <button class="ctrl" id="c-play" title="Play / pause (space)"></button>
+      <button class="ctrl" id="c-next" title="Next (→)">
+        <svg width="17" height="17" viewBox="0 0 17 17" fill="currentColor"><path d="M11 3h2v11h-2zM2 3v11l8-5.5z"/></svg>
+      </button>
+      <div class="scrub" id="scrub">
+        <div class="track"><div class="buf" id="buf"></div><div class="fill" id="fill"></div><div class="knob" id="knob"></div></div>
+      </div>
+      <div class="time" id="time">0:00 / 0:00</div>
+      <button class="ctrl" id="c-full" title="Fullscreen (f)">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 5.5V1h4.5M15 10.5V15h-4.5M15 5.5V1h-4.5M1 10.5V15h4.5"/></svg>
+      </button>
+    </div>
+
+    <div class="underplayer">
+      <div>
+        <div class="note" id="p-note"></div>
+        <div class="cite ref" id="p-ref"></div>
+      </div>
+    </div>
+
+    <div class="rail">
+      <div class="rlbl">Chapters</div>
+      <div class="items" id="rail"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= MAP LIGHTBOX ================= -->
+<div class="overlay" id="lightbox">
+  <div class="ohead">
+    <h3 id="lb-title"></h3>
+    <span class="cite" id="lb-kicker"></span>
+    <div class="sp"></div>
+    <button class="iconbtn" id="lb-zin" title="Zoom in"><svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="7.5" cy="7.5" r="5.5"/><path d="M11.5 11.5L16 16M7.5 5v5M5 7.5h5"/></svg></button>
+    <button class="iconbtn" id="lb-zout" title="Zoom out"><svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="7.5" cy="7.5" r="5.5"/><path d="M11.5 11.5L16 16M5 7.5h5"/></svg></button>
+    <button class="iconbtn" id="lb-fit" title="Fit">⤢</button>
+    <button class="iconbtn" data-close title="Close (Esc)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 2l12 12M14 2L2 14"/></svg></button>
+  </div>
+  <div class="obody">
+    <div class="zoom" id="zoom"><img id="lb-img" alt=""></div>
+    <div class="zhint">Scroll to zoom · drag to pan · double-click to reset</div>
+  </div>
+  <div class="ofoot"><div class="f" id="lb-note"></div></div>
+</div>
+
+<!-- ================= COMPARE ================= -->
+<div class="overlay" id="compare">
+  <div class="ohead">
+    <h3>Two readings, one place</h3>
+    <span class="cite">Drag the divider. The same streets, measured two different ways.</span>
+    <div class="sp"></div>
+    <select id="cmp-a"></select>
+    <select id="cmp-b"></select>
+    <button class="iconbtn" data-close title="Close (Esc)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 2l12 12M14 2L2 14"/></svg></button>
+  </div>
+  <div class="obody">
+    <div class="curtain" id="curtain">
+      <div class="pane a" id="cmp-pa"></div>
+      <div class="pane b" id="cmp-pb"></div>
+      <div class="ctag l" id="cmp-la"></div>
+      <div class="ctag r" id="cmp-lb"></div>
+      <div class="handle" id="cmp-h"></div>
+    </div>
+  </div>
+  <div class="ofoot"><div class="f" id="cmp-note"></div></div>
+</div>
+
+<div class="stripe" aria-hidden="true">
+  <i style="--w:7.58%;--c:#C1252D"></i>
+  <i style="--w:31.50%;--g:.92%;--c:#6DC5D8"></i>
+  <i style="--w:8.33%;--g:.92%;--c:#A5C848"></i>
+  <i style="--w:49.25%;--g:1.17%;--c:#45AD4B"></i>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
